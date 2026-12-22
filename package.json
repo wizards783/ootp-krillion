@@ -10,7 +10,7 @@
     "preview": "vite preview",
     "trim": "node scripts/trim-source.mjs",
     "build-data": "node scripts/build-data.mjs",
-    "test": "node --test tests/"
+    "test": "node --test \"tests/*.test.mjs\""
   },
   "dependencies": {
     "react": "^18.3.1",
