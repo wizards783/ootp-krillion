@@ -15,7 +15,7 @@ function Modal({ title, onClose, children }) {
   );
 }
 
-export function HelpModal({ onClose, meta }) {
+export function HelpModal({ onClose, meta, topic }) {
   const max = CONFIG.promptsPerDive * CONFIG.maxPointsPerPrompt;
   return (
     <Modal title="How to play" onClose={onClose}>
@@ -30,15 +30,15 @@ export function HelpModal({ onClose, meta }) {
         </li>
         <li>If the game doesn’t accept your answer you can try another while the clock runs. If time runs out you score 0.</li>
         <li>
-          Your answer is ranked against every valid answer to that prompt (by career WAR, awards, league leads and
-          postseason play, {meta.minYear}–{meta.maxYear}). The more obscure, the more points, up to {CONFIG.maxPointsPerPrompt}.
+          Your answer is ranked against every valid answer to that prompt (by {topic.rankedBy},{' '}
+          {meta.minYear}–{meta.maxYear}). The more obscure, the more points, up to {CONFIG.maxPointsPerPrompt}.
         </li>
         <li>
           Every point sinks you {CONFIG.metersPerPoint} m, so a perfect dive scores {max} and reaches the trench at{' '}
           {(max * CONFIG.metersPerPoint).toLocaleString()} m.
         </li>
         <li>Replay as often as you like. The first dive of the day is the same for everyone, each replay is a fresh set of prompts, and your best score of the day is kept. A new daily dive arrives at midnight.</li>
-          <li>When you finish, copy the result to share in Discord. Your answers are hidden inside a spoiler tag. Free dive lets you pick a team, go postseason-only, or relax the clock.</li>
+          <li>When you finish, copy the result to share in Discord. Your answers are hidden inside a spoiler tag. Free dive lets you pick a {topic.filterLabel.toLowerCase()}, go postseason-only, or relax the clock.</li>
       </ul>
       <div className="tier-legend">
         {TIERS.map((t) => (
@@ -51,9 +51,9 @@ export function HelpModal({ onClose, meta }) {
   );
 }
 
-export function StatsModal({ onClose, stats }) {
+export function StatsModal({ onClose, stats, topic }) {
   return (
-    <Modal title="Your dive log" onClose={onClose}>
+    <Modal title={topic ? `Your dive log: ${topic.title}` : 'Your dive log'} onClose={onClose}>
       <div className="stat-grid">
         <div><b>{stats.played}</b><span>Days played</span></div>
         <div><b>{stats.dives}</b><span>Dives (with replays)</span></div>

@@ -66,9 +66,9 @@ export function shortDate(d) {
 //   Score: 345
 //   🟦🟨⬜🟪🟩🟥🟦
 //   || Name, Name, no answer, Name, ... ||
-export function shareText(results, { date, nameOf = () => null, suffix = '' } = {}) {
+export function shareText(results, { date, nameOf = () => null, suffix = '', title = 'OOTP Krillion' } = {}) {
   const sum = summarize(results);
   const squares = results.map((r) => (r.tier ? tierByKey(r.tier).emoji : '⬜')).join('');
   const answers = results.map((r) => (r.pid != null ? nameOf(r.pid) || 'unknown' : 'no answer')).join(', ');
-  return [`OOTP Krillion ${shortDate(date)}${suffix}`, `Score: ${sum.points}`, squares, `|| ${answers} ||`].join('\n');
+  return [`${title} ${shortDate(date)}${suffix}`, `Score: ${sum.points}`, squares, `|| ${answers} ||`].join('\n');
 }

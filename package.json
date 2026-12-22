@@ -10,6 +10,7 @@
     "preview": "vite preview",
     "trim": "node scripts/trim-source.mjs",
     "build-data": "node scripts/build-data.mjs",
+    "build-fantasy": "node scripts/build-fantasy.mjs",
     "test": "node --test \"tests/*.test.mjs\""
   },
   "dependencies": {

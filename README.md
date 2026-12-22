@@ -3,7 +3,12 @@
 A [Krillion](https://krillion.io/)-style rarity game, built from the player history of an Out of the
 Park Baseball 25 league (seasons 2024 to 2035).
 
-Each day there is one **dive**: 7 prompts ("Name a player who played for the 2034 World Series champion
+A splash page lets you pick between two topics that share the same rules and scoring:
+
+- **OOTP Krillion**: the sim league described below.
+- **Fantasy Krillion**: a real fantasy baseball league, 2020 to 2026 (see [Fantasy Krillion](#fantasy-krillion)).
+
+Each day there is one **dive** per topic: 7 prompts ("Name a player who played for the 2034 World Series champion
 Washington Nationals"), 25 seconds each, typed free-response. The more **obscure** your answer, the more
 points it scores and the deeper your diver sinks. A perfect dive is 700 points, which is the trench.
 
@@ -80,16 +85,42 @@ Squares are the rarity tier of each answer (🟨 Plankton, 🟩 Minnow, 🟦 Sch
 🟥 One in a Krillion, ⬜ no points). Replays add " (dive #2)" to the first line and free dives add
 " (Free Dive)" so friends can tell which set a score came from.
 
+## Fantasy Krillion
+
+Same dive, clock, tiers and points; the prompts are about the people in the league ("Name a player who hit
+20+ home runs for Luke in a single season"). 19 templates in `src/lib/fantasy.js`, weighted by
+`CONFIG.fantasyWeights`:
+
+- People go by nickname and are **followed across years**, whatever their team was called. A co-owned team
+  counts for both owners. People with more seasons come up more often, and a daily dive has at most two prompts
+  about any one person.
+- Stats count only what a player did in that person's **starting lineup**. Bench days don't count.
+- Prompts 3 and 6 are always about champions, finalists or playoff teams.
+- Rarity comes from real-life stats, draft position and time spent on rosters.
+- Players who share a name show their MLB team, e.g. "Max Muncy (LAD)".
+- Stats, streaks and replays are saved separately from OOTP Krillion.
+
+The site loads `public/data/fantasy.json`. It is built from a private file kept **outside this repo**:
+
+```bash
+npm run build-fantasy -- --src "<folder>/league_history.json"
+```
+
+**Privacy:** `scripts/build-fantasy.mjs` copies only the fields the game needs, with nicknames only. It stops if
+it finds anything that looks like an account id, email, link or file path, and the tests repeat that check
+before every deploy.
+
 ## Run it locally
 
 ```bash
 npm install
 npm run dev        # http://localhost:5173
-npm test           # 24 tests: rules, matching, generation, and React render checks on the real data
+npm test           # 33 tests: rules, matching, generation, privacy, and React render checks on the real data
 npm run build      # static site in dist/
 ```
 
-Handy URLs while testing: `/?date=2034-11-02` previews that day's dive, `/?mode=free` opens Free dive.
+Handy URLs while testing: `/?topic=ootp` and `/?topic=fantasy` skip the splash page. Add `&date=2034-11-02` to
+preview that day's dive or `&mode=free` to open Free dive.
 
 ## Where the data comes from
 
@@ -124,8 +155,10 @@ settings, set **Pages > Source** to **GitHub Actions**. The build uses relative 
 ```
 src/
   App.jsx, main.jsx, styles.css
+  topics.js                 the games on the splash page: data file, prompts and wording for each
   config.js                 rules, tiers, zones, prompt weights (start here to tune the game)
   components/
+    Splash.jsx              the topic picker
     Dive.jsx                the dive state machine: intro -> 25 s clock -> reveal -> ... -> final
     DiveScene.jsx           the sinking animation (water colour, diver, depth counter, bubbles)
     AnswerPanel.jsx         prompt, clock, free-response box
@@ -135,14 +168,17 @@ src/
   lib/
     dataset.js              builds the player/team index, league leaders
     fame.js                 how "well known" a player is
-    puzzles.js              prompt templates, generator, generateDive
+    puzzles.js              OOTP prompt templates
+    fantasy.js              fantasy league index and prompt templates
+    generator.js            builds a dive from any topic's templates (shared)
     game.js                 tiers, scoring, summaries, share text
     search.js               free-response answer matching
     moments.js              hand-written postseason notes
     storage.js, rng.js
-scripts/                    trim-source.mjs, build-data.mjs
+scripts/                    trim-source.mjs, build-data.mjs, build-fantasy.mjs
 data/source/                trimmed CSVs (committed)
-public/data/dataset.json    generated data the site loads
+public/data/dataset.json    generated OOTP data the site loads
+public/data/fantasy.json    generated fantasy league data the site loads
 tests/                      node:test suites
 ```
 

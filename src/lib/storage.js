@@ -33,8 +33,9 @@ export function clearDive(key) {
 }
 
 // Which attempt of a daily date the player is on (1 = the shared daily set), so a reload resumes it.
-export const loadAttempt = (date) => Math.max(1, Number(read(`attempt:${date}`, 1)) || 1);
-export const saveAttempt = (date, n) => write(`attempt:${date}`, n);
+// `scope` keeps each topic's saves apart ('' = the original OOTP game).
+export const loadAttempt = (date, scope = '') => Math.max(1, Number(read(`${scope}attempt:${date}`, 1)) || 1);
+export const saveAttempt = (date, n, scope = '') => write(`${scope}attempt:${date}`, n);
 export const saveDive = (key, dive) => write(`dive:${key}`, dive);
 
 export const emptyStats = () => ({
@@ -44,15 +45,15 @@ export const emptyStats = () => ({
   dayBest: 0, // best dive on lastDate
   totalPoints: 0, krillions: 0, perfect: 0, streak: 0, maxStreak: 0, lastDate: null, lastRunId: null,
 });
-export const loadStats = () => ({ ...emptyStats(), ...read('stats', {}) });
+export const loadStats = (scope = '') => ({ ...emptyStats(), ...read(`${scope}stats`, {}) });
 
 const dayNumber = (d) => Math.floor(Date.parse(`${d}T00:00:00Z`) / 86400000);
 
 // Record a finished daily dive. Replays all count toward `dives`, `best` and `dayBest`, but the streak
 // and `played` move once per date. `runId` makes this idempotent: reloading a finished dive can't
 // double-count it.
-export function recordDaily(date, runId, summary) {
-  const st = loadStats();
+export function recordDaily(date, runId, summary, scope = '') {
+  const st = loadStats(scope);
   if (st.lastRunId === runId) return st;
   if (st.lastDate !== date) {
     const consecutive = st.lastDate && dayNumber(date) - dayNumber(st.lastDate) === 1;
@@ -69,6 +70,6 @@ export function recordDaily(date, runId, summary) {
   st.krillions += summary.krillions;
   if (summary.points >= CONFIG.promptsPerDive * CONFIG.maxPointsPerPrompt) st.perfect += 1;
   st.lastRunId = runId;
-  write('stats', st);
+  write(`${scope}stats`, st);
   return st;
 }

@@ -6,5 +6,11 @@ dist
 # Your full OOTP export (~180 MB) stays on your machine. Only the trimmed data/source/ is committed.
 data/raw/
 
+# The fantasy league's private source files, in case they are ever copied here
+league_history.json
+people.json
+team_names.json
+raw/
+
 # Notes for AI coding sessions (local only)
 AGENTS.md

@@ -36,7 +36,7 @@ export function buildSearch(index) {
   const entries = [];
   const byId = new Map();
   for (const p of index.players.values()) {
-    const norm = normalize(p.name);
+    const norm = normalize(p.matchName || p.name); // matchName: the name without a display tag like "(LAD)"
     const bare = norm.replace(SUFFIX, '');
     const tokens = bare.split(' ');
     const e = { pid: p.id, name: p.name, norm, bare, tokens, last: tokens[tokens.length - 1], nick: p.nick ? normalize(p.nick) : '', fame: p.fame };
@@ -62,6 +62,13 @@ function matchAmong(candidates, q) {
   // 2. last name only ("mason"); ambiguous if several candidates share it
   if (!q.includes(' ')) {
     hits = candidates.filter((e) => e.last === q);
+    if (hits.length === 1) return { status: 'match', pid: hits[0].pid };
+    if (hits.length > 1) return { status: 'ambiguous', names: hits.map((e) => e.name) };
+  }
+
+  // 2b. a multi-word last name ("de la cruz", "crow armstrong")
+  if (q.includes(' ')) {
+    hits = candidates.filter((e) => e.bare.endsWith(` ${bareQ}`));
     if (hits.length === 1) return { status: 'match', pid: hits[0].pid };
     if (hits.length > 1) return { status: 'ambiguous', names: hits.map((e) => e.name) };
   }

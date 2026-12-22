@@ -20,7 +20,7 @@ function useCountdownToMidnight(enabled) {
   return left;
 }
 
-export default function Final({ index, puzzles, results, mode, onNext, shareDate, shareSuffix = '', bestToday = 0 }) {
+export default function Final({ index, puzzles, results, mode, onNext, shareDate, shareSuffix = '', shareTitle, bestToday = 0 }) {
   const [copied, setCopied] = useState(false);
   const sum = summarize(results);
   const countdown = useCountdownToMidnight(mode === 'daily');
@@ -30,6 +30,7 @@ export default function Final({ index, puzzles, results, mode, onNext, shareDate
     date: shareDate || new Date(),
     nameOf: (pid) => index.players.get(pid)?.name,
     suffix: shareSuffix,
+    title: shareTitle,
   });
 
   const copy = async () => {

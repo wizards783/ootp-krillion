@@ -44,6 +44,30 @@ export const CONFIG = {
     'champion-team': 1,
     'series-mvp': 1,
   },
+
+  // The same, for the fantasy league topic.
+  fantasyWeights: {
+    'owner-year': 2,
+    'owner-season-stat': 4,
+    'owner-career-stat': 5,
+    'owner-drafted': 2,
+    'owner-loyal': 1.5,
+    'owner-position': 2,
+    'owner-mlb': 2,
+    'two-owners': 8, // most random pairs are rejected for having too few answers
+    'pickup-stat': 3,
+    traded: 0.8,
+    journeyman: 0.5,
+    'draft-year': 1,
+    // postseason: two prompts of every dive come from these, so the other five lean regular season
+    champion: 0.5,
+    'runner-up': 0.4,
+    'champion-stat': 1,
+    'any-champion': 0.1,
+    'playoff-team': 1,
+    'owner-playoffs': 0.5,
+    'playoff-stat': 3,
+  },
 };
 
 // Rarity tiers. `from` is the minimum rarity (0 = the most famous answer in the pool, 1 = the least

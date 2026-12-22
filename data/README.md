@@ -5,7 +5,9 @@ data/
   raw/       <- (optional, git-ignored) drop your full OOTP CSV export here, ~180 MB
   source/    <- trimmed CSVs, COMMITTED (~1.3 MB). The game is rebuilt from these.
 public/data/
-  dataset.json   <- generated from data/source, COMMITTED. This is what the website loads.
+  dataset.json   <- generated from data/source, COMMITTED. This is what the OOTP game loads.
+  fantasy.json   <- built by `npm run build-fantasy` from a private file outside this repo, COMMITTED.
+                    Nicknames only. See the main README.
 ```
 
 ## What is in `data/source/`

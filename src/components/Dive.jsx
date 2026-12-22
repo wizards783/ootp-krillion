@@ -10,7 +10,7 @@ import RevealCard from './RevealCard.jsx';
 
 // One dive: `puzzles.length` prompts, answered one at a time. Remount (via `key`) for a new dive.
 //   phase: 'intro' (a brief look) -> 'answering' (the clock runs) -> 'reveal' -> ... -> 'final'
-export default function Dive({ index, search, puzzles, diveId, mode, label, storageKey, seconds, onFinish, onNext, shareDate, shareSuffix, bestToday }) {
+export default function Dive({ index, search, puzzles, diveId, mode, label, storageKey, seconds, onFinish, onNext, shareDate, shareSuffix, shareTitle, bestToday }) {
   const total = puzzles.length;
   const totalMs = seconds > 0 ? seconds * 1000 : Infinity;
 
@@ -122,6 +122,7 @@ export default function Dive({ index, search, puzzles, diveId, mode, label, stor
               onNext={onNext}
               shareDate={shareDate}
               shareSuffix={shareSuffix}
+              shareTitle={shareTitle}
               bestToday={bestToday}
             />
           ) : phase === 'reveal' ? (

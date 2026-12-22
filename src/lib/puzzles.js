@@ -2,10 +2,10 @@
 // dataset. `generatePuzzle` picks templates at random (seeded), rejects pools that are too small
 // or too large, then ranks the pool by fame to assign depths.
 import { CONFIG } from '../config.js';
-import { makeRng, pick, shuffle, weightedPick } from './rng.js';
+import { pick, shuffle } from './rng.js';
+import { createGenerator } from './generator.js';
 import { momentsFor } from './moments.js';
 import { LEADER_STATS } from './dataset.js';
-import { rankPool } from './game.js';
 
 const an = (word) => (/^[aeiou]/i.test(word) ? 'an' : 'a');
 const yrs = (a, b) => (a === b ? `${a}` : `${a}–${b}`);
@@ -437,70 +437,9 @@ export const TEMPLATES = {
   },
 };
 
-// ---------------------------------------------------------------------------------------------
-// Generation
-// ---------------------------------------------------------------------------------------------
-export function generatePuzzle(ctx, rng, opts = {}) {
-  let keys = Object.keys(TEMPLATES).filter((k) => CONFIG.templateWeights[k] > 0);
-  if (opts.category) keys = keys.filter((k) => TEMPLATES[k].category === opts.category);
-  if (opts.teamId) keys = keys.filter((k) => TEMPLATES[k].usesTeam);
-
-  for (let attempt = 0; attempt < 400; attempt++) {
-    const key = weightedPick(rng, keys, (k) => CONFIG.templateWeights[k]);
-    const tpl = TEMPLATES[key];
-    const built = tpl.build(ctx, rng, opts);
-    if (!built) continue;
-    const min = built.minPool ?? tpl.minPool ?? CONFIG.minPool;
-    const max = tpl.maxPool ?? CONFIG.maxPool;
-    if (built.pool.size < min || built.pool.size > max) continue;
-    return finalize(ctx, key, built);
-  }
-  throw new Error('Could not generate a puzzle from this dataset. Is it empty, or filtered too narrowly?');
-}
-
-// Rebuild a specific puzzle (used by tests and for sharing links).
-export function finalize(ctx, kind, built) {
-  const answers = rankPool([...built.pool.keys()], (pid) => ctx.index.players.get(pid).fame);
-  for (const [pid, ev] of built.pool) answers.get(pid).evidence = ev;
-  const moments = momentsFor({ year: built.year, abbrs: built.teams || [], kind });
-  return {
-    id: `${kind}:${built.params}`,
-    kind,
-    category: TEMPLATES[kind].category,
-    prompt: built.prompt,
-    size: built.pool.size,
-    context: built.context || '',
-    answers,
-    moments,
-  };
-}
-
-// A full dive: CONFIG.promptsPerDive distinct prompts from one seed (the daily dive uses the date).
-// Variety rules: no repeated prompt, at most CONFIG.maxPerKind of any one template, and the
-// postseason slots are always postseason prompts (unless a category filter overrides that).
-export function generateDive(ctx, seed, opts = {}) {
-  const count = opts.count ?? CONFIG.promptsPerDive;
-  const used = new Set();
-  const perKind = new Map();
-  const puzzles = [];
-  for (let i = 0; i < count; i++) {
-    const rng = makeRng(`${seed}|${i}`);
-    const category = opts.category || (CONFIG.postseasonSlots.includes(i) ? 'postseason' : undefined);
-    let pick_ = null;
-    for (let attempt = 0; attempt < 40; attempt++) {
-      let p;
-      try {
-        p = generatePuzzle(ctx, rng, { category, teamId: opts.teamId });
-      } catch {
-        break;
-      }
-      pick_ = p;
-      if (!used.has(p.id) && (perKind.get(p.kind) || 0) < CONFIG.maxPerKind) break;
-    }
-    if (!pick_) pick_ = generatePuzzle(ctx, rng, {}); // filter too narrow: fall back to anything
-    used.add(pick_.id);
-    perKind.set(pick_.kind, (perKind.get(pick_.kind) || 0) + 1);
-    puzzles.push(pick_);
-  }
-  return puzzles;
-}
+// Ranking, pool limits and variety rules are shared with the other topics: see generator.js.
+export const { finalize, generatePuzzle, generateDive } = createGenerator({
+  templates: TEMPLATES,
+  weights: CONFIG.templateWeights,
+  momentsFor,
+});
