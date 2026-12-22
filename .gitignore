@@ -1,0 +1,7 @@
+node_modules
+dist
+.DS_Store
+*.log
+
+# Your full OOTP export (~180 MB) stays on your machine. Only the trimmed data/source/ is committed.
+data/raw/

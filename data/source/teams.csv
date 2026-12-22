@@ -1,0 +1,31 @@
+team_id,name,abbr,nickname,league_id,level,allstar_team
+1,Seattle,SEA,Mariners,200,1,0
+2,Texas,TEX,Rangers,200,1,0
+3,Chicago,CHW,White Sox,200,1,0
+4,Los Angeles,LAA,Angels,200,1,0
+5,Toronto,TOR,Blue Jays,200,1,0
+6,Detroit,DET,Tigers,200,1,0
+7,Oakland,OAK,Athletics,200,1,0
+8,Boston,BOS,Red Sox,200,1,0
+9,Tampa Bay,TB,Rays,200,1,0
+10,Cleveland,CLE,Guardians,200,1,0
+11,New York,NYY,Yankees,200,1,0
+12,Baltimore,BAL,Orioles,200,1,0
+13,Houston,HOU,Astros,200,1,0
+14,Kansas City,KC,Royals,200,1,0
+15,Minnesota,MIN,Twins,200,1,0
+16,Atlanta,ATL,Braves,200,1,0
+17,Philadelphia,PHI,Phillies,200,1,0
+19,Colorado,COL,Rockies,200,1,0
+20,San Francisco,SF,Giants,200,1,0
+21,Milwaukee,MIL,Brewers,200,1,0
+22,San Diego,SD,Padres,200,1,0
+23,Chicago,CHC,Cubs,200,1,0
+24,St. Louis,STL,Cardinals,200,1,0
+25,Cincinnati,CIN,Reds,200,1,0
+26,Miami,MIA,Marlins,200,1,0
+27,Washington,WSH,Nationals,200,1,0
+28,Pittsburgh,PIT,Pirates,200,1,0
+29,Arizona,ARZ,Diamondbacks,200,1,0
+30,New York,NYM,Mets,200,1,0
+199,Montreal,MON,Spinners,200,1,0
