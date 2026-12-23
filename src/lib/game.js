@@ -1,5 +1,5 @@
 // Pure game rules. No React, no DOM: easy to test.
-import { CONFIG, KRILLION_SHARE, MAX_METERS, TIERS, zoneFor } from '../config.js';
+import { CONFIG, KRILLION_SHARE, MAX_METERS, STANDING, TIERS, zoneFor } from '../config.js';
 
 // Rank a pool by fame (most famous first) and give every answer a rarity and a scoring tier.
 //   rarity 0 = the most famous answer in the pool, 1 = the least famous.
@@ -13,6 +13,31 @@ export function rankPool(playerIds, fameOf) {
     const tier = i >= n - krillionCount ? TIERS[TIERS.length - 1] : [...TIERS].slice(0, -1).reverse().find((t) => rarity >= t.from);
     answers.set(pid, { rank: i, rarity, tier: tier.key, points: tier.points });
   });
+  return answers;
+}
+
+// How obscure a player is across the whole league: 0 = a household name, 1 = nobody remembers them.
+// `standing` is the player's place among everyone, from 0 (most famous) to 1 (least).
+export function obscurity(standing) {
+  const pts = STANDING.curve;
+  const i = pts.findIndex(([at]) => at >= standing);
+  if (i <= 0) return i === 0 ? pts[0][1] : pts[pts.length - 1][1];
+  const [[x0, y0], [x1, y1]] = [pts[i - 1], pts[i]];
+  return y0 + ((standing - x0) / (x1 - x0)) * (y1 - y0);
+}
+
+// Like rankPool, but a player's league-wide standing counts as well as their place in this pool, so a star
+// stays cheap even in a pool full of bigger stars. Only a genuinely obscure player can be a Krillion, which
+// means a pool of nothing but well-known players has none (the fantasy generator skips those prompts).
+export function rankByStanding(playerIds, fameOf, standingOf) {
+  const answers = rankPool(playerIds, fameOf);
+  const normal = TIERS.slice(0, -1).reverse();
+  for (const [pid, a] of answers) {
+    if (a.tier === 'krillion' && standingOf(pid) >= STANDING.krillionFrom) continue;
+    const depth = (1 - STANDING.weight) * a.rarity + STANDING.weight * obscurity(standingOf(pid));
+    const tier = normal.find((t) => depth >= t.from);
+    Object.assign(a, { tier: tier.key, points: tier.points, byStanding: true });
+  }
   return answers;
 }
 

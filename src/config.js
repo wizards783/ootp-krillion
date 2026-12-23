@@ -45,8 +45,67 @@ export const CONFIG = {
     'series-mvp': 1,
   },
 
-  // The same, for the fantasy league topic.
+  // The same, for the fantasy league topic. Each prompt type appears at most once per dive.
   fantasyWeights: {
+    // one person
+    'owner-year': 1.5,
+    'owner-season-stat': 2,
+    'owner-career-stat': 2,
+    'owner-year-stat': 1.5,
+    'owner-combo': 1.5,
+    'owner-drafted': 1,
+    'owner-loyal': 1,
+    'owner-position': 1.5,
+    'owner-mlb': 1.5,
+    'owner-letter': 1.5,
+    'owner-brief': 1,
+    'owner-returned': 0.8,
+    'owner-all-year': 1,
+    // two people
+    'two-owners': 0.2, // few pairs share enough players
+    'both-owners': 1.5,
+    'same-season-owners': 1,
+    // drafts, pickups and trades
+    'draft-year': 0, // early picks are all well known, so nobody in these pools is worth 100
+    'draft-rounds': 1,
+    'draft-steal': 1.5,
+    'draft-gone': 1,
+    'draft-repeat': 0.7,
+    undrafted: 1.5,
+    'pickup-stat': 1.5,
+    traded: 0.7,
+    'traded-year': 0.7,
+    // the whole league
+    journeyman: 0.5,
+    'stat-many-owners': 0.8,
+    'league-top': 1,
+    'league-combo': 1,
+    'league-mlb': 1.5,
+    'league-letter': 1,
+    teammates: 1.5,
+    'last-place': 0.7,
+    'missed-playoffs': 1.5,
+    // postseason: two prompts of every dive come from these
+    // (types with only a few possible prompts are kept rare so they don't repeat from day to day)
+    champion: 0.6,
+    'runner-up': 0.6,
+    'champion-stat': 1.5,
+    'any-champion': 0.1,
+    'champion-drafted': 0.3,
+    'champion-pickup': 0.3,
+    'finalist-position': 0.7,
+    'final-year': 0.6,
+    'playoff-team': 1.5,
+    'owner-playoffs': 0.7,
+    'playoff-stat': 2.5,
+    'playoff-year-stat': 2.5,
+    'playoff-letter': 1,
+    'playoff-regular': 0.2,
+  },
+
+  // Fantasy dailies before this date keep the prompts and scoring they were played with.
+  fantasyExpandedFrom: '2026-12-23',
+  fantasyWeightsBefore: {
     'owner-year': 2,
     'owner-season-stat': 4,
     'owner-career-stat': 5,
@@ -81,6 +140,14 @@ export const TIERS = [
   { key: 'krillion', name: 'One in a Krillion', points: 100, from: Infinity, emoji: '🟥', color: '#ff6a4d' },
 ];
 export const KRILLION_SHARE = 0.03; // the rarest 3% of a pool (at least one answer) are "Krillions"
+
+// Fantasy scoring also looks at how well known a player is league-wide (see rankByStanding in game.js).
+export const STANDING = {
+  weight: 0.6, // share of the rarity that comes from league-wide standing; the rest is the place in the pool
+  krillionFrom: 0.4, // nobody in the most famous 40% of players can be "One in a Krillion"
+  // [place among all players (0 = most famous), obscurity]: about 1,500 players, so 0.033 is the 50th
+  curve: [[0, 0], [0.033, 0.08], [0.066, 0.18], [0.133, 0.38], [0.23, 0.6], [0.4, 0.8], [0.66, 1], [1, 1]],
+};
 
 export const MAX_METERS = CONFIG.promptsPerDive * CONFIG.maxPointsPerPrompt * CONFIG.metersPerPoint; // 7000
 

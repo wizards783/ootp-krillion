@@ -45,7 +45,8 @@ export const TOPICS = [
     // people with a single season don't have enough history for a dive of their own
     filters: (index) => index.owners.filter((o) => index.ownerSeasons.filter((x) => x.owner === o).length > 1).map((o) => ({ value: o, label: o })),
     parseFilter: String,
-    rankedBy: 'real-life stats, how early they were drafted and how long they were rostered',
+    rankedBy: 'their best and most recent real-life seasons, draft position and time on rosters',
+    rankedNote: 'How well known they are league-wide counts too, so a star never scores big.',
   },
 ];
 

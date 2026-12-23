@@ -5,9 +5,9 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { CONFIG, TIERS } from '../src/config.js';
-import { TEMPLATES, buildFantasyIndex, generateDive, makeFantasyContext, poss } from '../src/lib/fantasy.js';
+import { HOUSEHOLD_NAMES, TEMPLATES, buildFantasyIndex, finalize, generateDive, lastNameOf, makeFantasyContext, poss } from '../src/lib/fantasy.js';
 import { buildSearch, resolveAnswer } from '../src/lib/search.js';
-import { shareText } from '../src/lib/game.js';
+import { obscurity, shareText } from '../src/lib/game.js';
 import { TOPICS } from '../src/topics.js';
 import { findPrivate } from '../scripts/lib/privacy.mjs';
 
@@ -18,7 +18,7 @@ const index = buildFantasyIndex(raw);
 const ctx = makeFantasyContext(index);
 const search = buildSearch(index);
 const byName = (n) => [...index.players.values()].find((p) => p.name === n);
-const days = Array.from({ length: 120 }, (_, i) => new Date(Date.UTC(2027, 0, 1 + i)).toISOString().slice(0, 10));
+const days = Array.from({ length: 300 }, (_, i) => new Date(Date.UTC(2027, 0, 1 + i)).toISOString().slice(0, 10));
 
 // ---------------------------------------------------------------- privacy
 test('fantasy.json holds nothing private and no unexpected fields', () => {
@@ -75,9 +75,12 @@ test('daily dives: 7 distinct prompts, same for everyone, postseason slots kept,
         assert.equal(a.points, tiers.get(a.tier));
       }
     }
+    assert.equal(new Set(dive.map((p) => p.kind)).size, CONFIG.promptsPerDive, `${d}: seven different kinds of prompt`);
+    assert.ok(dive.every((p) => [...p.answers.values()].some((a) => a.points === CONFIG.maxPointsPerPrompt)), `${d}: a perfect dive is possible`);
     assert.ok(Math.max(0, ...Object.values(people)) <= CONFIG.maxPerKind, `${d}: ${JSON.stringify(people)}`);
   }
-  assert.deepEqual([...kinds].sort(), Object.keys(TEMPLATES).sort(), 'every template gets used');
+  const active = Object.keys(TEMPLATES).filter((k) => CONFIG.fantasyWeights[k] > 0);
+  assert.deepEqual([...kinds].sort(), active.sort(), 'every active template gets used');
   assert.deepEqual(Object.keys(CONFIG.fantasyWeights).sort(), Object.keys(TEMPLATES).sort());
 });
 
@@ -89,6 +92,58 @@ test('free dive: every person in the filter gets 7 distinct prompts, all about t
     assert.equal(new Set(dive.map((p) => p.id)).size, 7, who);
     assert.ok(dive.every((p) => p.subjects.includes(who)), `${who}: ${dive.map((p) => p.prompt).join(' | ')}`);
   }
+});
+
+test('dailies before the expansion keep their prompts and scoring; that day on and free dives get the new ones', () => {
+  const seed = 'fantasy-krillion|daily|2026-12-22';
+  const old = generateDive(ctx, seed, { date: '2026-12-22' });
+  assert.deepEqual(old.map((p) => p.id), [
+    'owner-loyal:Kona:2', 'champion-stat:W:7', 'playoff-stat:Insane:R:50', 'pickup-stat:any:SB:10',
+    'owner-year:Brandoli:2020', 'champion:2020', 'draft-year:2024:3',
+  ]);
+  assert.equal(old[6].answers.get(byName('Spencer Strider').id).tier, 'krillion');
+  const now = generateDive(ctx, seed).map((p) => p.id);
+  assert.notDeepEqual(now, old.map((p) => p.id));
+  assert.deepEqual(generateDive(ctx, seed, { date: '2026-12-23' }).map((p) => p.id), now);
+});
+
+// ---------------------------------------------------------------- scoring
+test('scoring: well-known players are never worth much, and points follow fame within a prompt', () => {
+  const stars = ['James Wood', 'Paul Skenes', 'Jackson Chourio', 'Shohei Ohtani', 'Spencer Strider'].map((n) => byName(n).id);
+  let seen = 0;
+  for (const d of days) {
+    for (const p of generateDive(ctx, `fantasy-krillion|daily|${d}`)) {
+      const ranked = [...p.answers].sort((a, b) => a[1].rank - b[1].rank);
+      ranked.reduce((prev, [pid, a]) => (assert.ok(a.points >= prev, `${p.id}: ${pid}`), a.points), 0);
+      for (const pid of stars) {
+        if (!p.answers.has(pid)) continue;
+        seen++;
+        assert.ok(p.answers.get(pid).points <= 45, `${p.id}: ${index.players.get(pid).name} ${p.answers.get(pid).points}`);
+      }
+      for (const [pid, a] of p.answers) if (a.tier === 'krillion') assert.ok(index.players.get(pid).standing >= 0.4);
+    }
+  }
+  assert.ok(seen > 100);
+  // even as the least famous answer in the pool
+  const top = [...index.players.values()].filter((p) => p.standing <= byName('James Wood').standing);
+  const all = finalize(ctx, 'owner-year', { params: 'x', prompt: '', pool: new Map(top.map((p) => [p.id, 'x'])) });
+  assert.ok(all.answers.get(byName('James Wood').id).points <= 45);
+});
+
+test('fame: standing covers everyone, and every household name is a real player here', () => {
+  assert.equal(byName('Shohei Ohtani').standing, 0);
+  assert.equal(Math.max(...[...index.players.values()].map((p) => p.standing)), 1);
+  for (const n of HOUSEHOLD_NAMES) assert.ok(byName(n).standing < 0.25, n);
+  assert.deepEqual([obscurity(0), obscurity(1)], [0, 1]);
+  for (let x = 0; x < 1; x += 0.01) assert.ok(obscurity(x + 0.01) >= obscurity(x));
+});
+
+test('last names for the "starts with" prompts', () => {
+  const want = {
+    'Elly De La Cruz': 'De La Cruz', 'Hyun Jin Ryu': 'Ryu', 'Luis Garcia Jr.': 'Garcia', 'Daniel Ponce de Leon': 'Ponce de Leon',
+    'Simeon Woods Richardson': 'Woods Richardson', 'Michael A. Taylor': 'Taylor', 'J.T. Realmuto': 'Realmuto', 'Tommy La Stella': 'La Stella',
+  };
+  for (const [name, last] of Object.entries(want)) assert.equal(lastNameOf(name), last);
 });
 
 // ---------------------------------------------------------------- answers

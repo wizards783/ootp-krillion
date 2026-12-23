@@ -25,7 +25,9 @@ export default function RevealCard({ index, puzzle, result, isLast, onContinue }
             <div className="muted">
               {result.tier === 'krillion'
                 ? 'One of the rarest answers there is!'
-                : `Rarer than ${Math.round(answer.rarity * 100)}% of the ${puzzle.size} answers`}
+                : `Rarer than ${Math.round(answer.rarity * 100)}% of the ${puzzle.size} answers${
+                    answer.byStanding ? ` · better known than ${Math.floor((1 - player.standing) * 100)}% of all players` : ''
+                  }`}
             </div>
           </div>
         </div>

@@ -31,7 +31,7 @@ export function HelpModal({ onClose, meta, topic }) {
         <li>If the game doesn’t accept your answer you can try another while the clock runs. If time runs out you score 0.</li>
         <li>
           Your answer is ranked against every valid answer to that prompt (by {topic.rankedBy},{' '}
-          {meta.minYear}–{meta.maxYear}). The more obscure, the more points, up to {CONFIG.maxPointsPerPrompt}.
+          {meta.minYear}–{meta.maxYear}). The more obscure, the more points, up to {CONFIG.maxPointsPerPrompt}.{topic.rankedNote ? ` ${topic.rankedNote}` : ''}
         </li>
         <li>
           Every point sinks you {CONFIG.metersPerPoint} m, so a perfect dive scores {max} and reaches the trench at{' '}

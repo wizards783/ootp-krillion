@@ -88,15 +88,24 @@ Squares are the rarity tier of each answer (🟨 Plankton, 🟩 Minnow, 🟦 Sch
 ## Fantasy Krillion
 
 Same dive, clock, tiers and points; the prompts are about the people in the league ("Name a player who hit
-20+ home runs for Luke in a single season"). 19 templates in `src/lib/fantasy.js`, weighted by
-`CONFIG.fantasyWeights`:
+20+ home runs for Luke in a single season"). 48 templates in `src/lib/fantasy.js`, weighted by
+`CONFIG.fantasyWeights` (0 turns one off). They cover people, pairs of people, stat combos, last-name letters,
+fantasy teammates, draft steals and busts, undrafted finds, league leaders, MLB clubs and playoff runs. A dive
+never repeats a type:
 
 - People go by nickname and are **followed across years**, whatever their team was called. A co-owned team
   counts for both owners. People with more seasons come up more often, and a daily dive has at most two prompts
   about any one person.
 - Stats count only what a player did in that person's **starting lineup**. Bench days don't count.
 - Prompts 3 and 6 are always about champions, finalists or playoff teams.
-- Rarity comes from real-life stats, draft position and time spent on rosters.
+- Fame comes from real-life stats, draft position and time spent on rosters. A player's best season counts most and
+  older ones fade, so young stars rank as stars. A short list in `fantasy.js` (`HOUSEHOLD_NAMES`) covers players who
+  were famous before 2020.
+- **Points mix two things** (`STANDING` in `src/config.js`): 60% how well known the player is league-wide, 40% their
+  place among that prompt's answers. A star stays cheap even in a pool of bigger stars, and nobody in the most famous
+  40% of players can be One in a Krillion. Prompts without a 100-point answer are skipped, so 700 is always possible.
+- The bigger prompt set and this scoring start with the 12/23/26 daily (`CONFIG.fantasyExpandedFrom`). Earlier dailies
+  keep their original prompts and points.
 - Players who share a name show their MLB team, e.g. "Max Muncy (LAD)".
 - Stats, streaks and replays are saved separately from OOTP Krillion.
 
@@ -115,7 +124,7 @@ before every deploy.
 ```bash
 npm install
 npm run dev        # http://localhost:5173
-npm test           # 33 tests: rules, matching, generation, privacy, and React render checks on the real data
+npm test           # 37 tests: rules, matching, generation, privacy, and React render checks on the real data
 npm run build      # static site in dist/
 ```
 

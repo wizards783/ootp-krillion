@@ -101,7 +101,7 @@ export function Shell({ index, ctx, search, topic, onHome }) {
   const puzzles = useMemo(() => {
     const promptSeed = mode === 'daily' && CONFIG.replaySamePrompts ? `daily|${date}` : diveId;
     const seed = `${topic.seed}|${promptSeed}`;
-    if (mode === 'daily') return topic.generate(ctx, seed);
+    if (mode === 'daily') return topic.generate(ctx, seed, { date });
     try {
       return topic.generate(ctx, seed, {
         category: free.category || undefined,

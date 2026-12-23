@@ -8,6 +8,10 @@ import DiveScene from './DiveScene.jsx';
 import Final from './Final.jsx';
 import RevealCard from './RevealCard.jsx';
 
+// A saved dive only resumes if its answers still belong to these prompts (an update can change a day's set).
+const fits = (saved, puzzles) =>
+  saved.results.every((r, i) => puzzles[i]?.id === r.puzzleId && (r.pid == null || puzzles[i].answers.has(r.pid)));
+
 // One dive: `puzzles.length` prompts, answered one at a time. Remount (via `key`) for a new dive.
 //   phase: 'intro' (a brief look) -> 'answering' (the clock runs) -> 'reveal' -> ... -> 'final'
 export default function Dive({ index, search, puzzles, diveId, mode, label, storageKey, seconds, onFinish, onNext, shareDate, shareSuffix, shareTitle, bestToday }) {
@@ -16,7 +20,7 @@ export default function Dive({ index, search, puzzles, diveId, mode, label, stor
 
   const [dive, setDive] = useState(() => {
     const saved = storageKey ? loadDive(storageKey) : null;
-    return saved && saved.diveId === diveId ? saved : freshDive(diveId);
+    return saved && saved.diveId === diveId && fits(saved, puzzles) ? saved : freshDive(diveId);
   });
   const [now, setNow] = useState(() => Date.now());
   const [feedback, setFeedback] = useState(null);
